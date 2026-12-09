@@ -23,7 +23,11 @@ Daily Dependabot checks cover the repository's actual dependency ecosystems.
 Currently that is GitHub Actions. A Cargo update entry and the shared Rust
 test/package/release gates must accompany the first real crate manifest.
 Dependency PRs use scoped Conventional Commits and the shared merge guard only
-after their exact head passes CI and required checks.
+after their exact head passes CI and required checks. The trusted completion
+handler waits for GitHub's full required-check set, including independently
+running documentation checks, with explicit read-only credentials before creating
+the merge App token and invoking the shared guard. A changed head
+is still revalidated by that guard; no earlier green result authorizes it.
 
 All commit messages and PR titles use `type(scope): description`, with accurate
 breaking-change markers and footers where applicable. Commits are signed. Work
