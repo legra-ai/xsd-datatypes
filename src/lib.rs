@@ -3,19 +3,26 @@
 mod xml;
 pub use xml::{Xml11CharacterError, Xml11Characters, Xml11Name};
 mod number;
-pub use number::*;
+pub use number::{ExactNumber, ExactNumberError};
 mod xsd_boolean;
-pub use xsd_boolean::*;
+pub use xsd_boolean::{XSD_BOOLEAN_MAX_BYTES, XsdBooleanError, XsdBooleanValue};
 mod xsd_string;
-pub use xsd_string::*;
+pub use xsd_string::{XSD_STRING_MAX_BYTES, XsdStringDatatype, XsdStringError, XsdStringValue};
 mod xsd_any_uri;
-pub use xsd_any_uri::*;
+pub use xsd_any_uri::{XSD_ANY_URI_MAX_BYTES, XsdAnyUriError, XsdAnyUriValue};
 mod xsd_binary;
-pub use xsd_binary::*;
+pub use xsd_binary::{
+    XSD_BINARY_MAX_BYTES, XsdBase64BinaryValue, XsdBinaryError, XsdHexBinaryValue,
+};
 mod xsd_calendar;
-pub use xsd_calendar::*;
+pub use xsd_calendar::{
+    XSD_CALENDAR_MAX_BYTES, XsdCalendarDatatype, XsdCalendarError, XsdCalendarValue,
+};
 mod xsd_duration;
-pub use xsd_duration::*;
+pub use xsd_duration::{
+    XSD_DURATION_MAX_BYTES, XSD_DURATION_MAX_DIGITS, XsdDurationDatatype, XsdDurationError,
+    XsdDurationValue,
+};
 
 #[cfg(test)]
 mod xsd_any_uri_tests;
