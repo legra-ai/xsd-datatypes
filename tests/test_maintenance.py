@@ -73,7 +73,10 @@ class MaintenanceTests(unittest.TestCase):
         self.assertIn("gh pr checks", workflow)
         self.assertIn("--required --watch --fail-fast", workflow)
         self.assertIn('-- "$HEAD_BRANCH"', workflow)
-        self.assertIn("GH_TOKEN: ${{ steps.merger.outputs.token }}", workflow)
+        self.assertIn("GH_TOKEN: ${{ github.token }}", workflow)
+        for permission in ["checks: read", "statuses: read", "pull-requests: read"]:
+            self.assertIn(permission, workflow)
+        self.assertLess(workflow.index("gh pr checks"), workflow.index("actions/create-github-app-token@"))
         self.assertLess(
             workflow.index("gh pr checks"),
             workflow.index(".github/actions/merge-tested-dependabot@"),
