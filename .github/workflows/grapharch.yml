@@ -1,0 +1,33 @@
+name: GraphArch
+
+on:
+  schedule:
+    - cron: '56 8 * * *'
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publication-contract:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check the Pages publication contract
+        run: python3 scripts/test_grapharch_pages.py
+
+  documentation:
+    needs: publication-contract
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: EKGF/grapharch/.github/workflows/publish-repository-pages.yml@latest
+    with:
+      deploy: true

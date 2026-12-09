@@ -1,5 +1,8 @@
 # xsd-datatypes
 
+[![CI](https://github.com/legra-ai/xsd-datatypes/actions/workflows/ci.yml/badge.svg)](https://github.com/legra-ai/xsd-datatypes/actions/workflows/ci.yml)
+[![Documentation](https://img.shields.io/badge/docs-GraphArch-blue)](https://legra-ai.github.io/xsd-datatypes/)
+
 Shared XML Schema datatype definitions, lexical mappings and checked values for
 Rust, designed for reuse by RDF parsers, semantic libraries and execution engines.
 
@@ -18,6 +21,8 @@ The implementation is to extract and reuse the tested shared datatype machinery
 in [rdf-reasoning](https://github.com/legra-ai/rdf-reasoning), preserving its
 applicable tests and standard-specific distinctions. Consumers adopt the shared
 implementation through their own explicit semantic and storage contracts.
+
+See [Contributing](CONTRIBUTING.md) for documentation builds and maintenance.
 
 ## License
 
