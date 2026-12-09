@@ -80,13 +80,18 @@ impl XsdStringDatatype {
     /// Returns [`XsdStringError::InvalidLexical`] for nonmembership, or
     /// [`XsdStringError::InputTooLarge`] before interpreting oversized input.
     pub fn parse_lexical(self, lexical: &str) -> Result<XsdStringValue, XsdStringError> {
+        self.validate_lexical(lexical)?;
+        Ok(XsdStringValue(lexical.to_owned()))
+    }
+
+    pub(crate) fn validate_lexical(self, lexical: &str) -> Result<(), XsdStringError> {
         if lexical.len() > XSD_STRING_MAX_BYTES {
             return Err(XsdStringError::InputTooLarge);
         }
         if Xml11Characters::validate(lexical).is_err() || !self.accepts(lexical) {
             return Err(XsdStringError::InvalidLexical);
         }
-        Ok(XsdStringValue(lexical.to_owned()))
+        Ok(())
     }
 
     fn accepts(self, lexical: &str) -> bool {

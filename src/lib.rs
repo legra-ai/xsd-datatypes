@@ -49,3 +49,6 @@ mod xsd_string_tests;
 
 #[cfg(test)]
 mod xsd_string_transport_tests;
+
+mod borrowed_string;
+pub use borrowed_string::XsdStringRef;
