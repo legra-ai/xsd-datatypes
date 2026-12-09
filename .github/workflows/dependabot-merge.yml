@@ -19,6 +19,11 @@ jobs:
           private-key: ${{ secrets.RELEASE_MERGER_APP_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
+      - name: Wait for every required pull request check
+        env:
+          GH_TOKEN: ${{ steps.merger.outputs.token }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: gh pr checks --required --watch --fail-fast --interval 5 --repo "$GITHUB_REPOSITORY" -- "$HEAD_BRANCH"
       - uses: legra-ai/github-actions/.github/actions/merge-tested-dependabot@c6e9b6fd91f24484f2b0fbb7f6b9ae6fb8b3dea8
         with:
           token: ${{ steps.merger.outputs.token }}

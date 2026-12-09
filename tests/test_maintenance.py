@@ -68,6 +68,17 @@ class MaintenanceTests(unittest.TestCase):
         else:
             self.assertNotIn("cargo test", workflow)
 
+    def test_merge_waits_for_independently_required_checks_before_shared_guard(self):
+        workflow = (ROOT / ".github/workflows/dependabot-merge.yml").read_text()
+        self.assertIn("gh pr checks", workflow)
+        self.assertIn("--required --watch --fail-fast", workflow)
+        self.assertIn('-- "$HEAD_BRANCH"', workflow)
+        self.assertIn("GH_TOKEN: ${{ steps.merger.outputs.token }}", workflow)
+        self.assertLess(
+            workflow.index("gh pr checks"),
+            workflow.index(".github/actions/merge-tested-dependabot@"),
+        )
+
     def test_source_markdown_links_and_local_anchors_resolve(self):
         for source in [ROOT / "README.md", *sorted((ROOT / "docs").rglob("*.md"))]:
             for target in re.findall(r"\[[^\]]+\]\(([^)]+)\)", source.read_text()):
