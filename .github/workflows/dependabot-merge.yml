@@ -20,7 +20,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: gh pr checks --required --watch --fail-fast --interval 5 --repo "$GITHUB_REPOSITORY" -- "$HEAD_BRANCH"
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
         id: merger
         with:
           app-id: ${{ secrets.RELEASE_MERGER_APP_ID }}
