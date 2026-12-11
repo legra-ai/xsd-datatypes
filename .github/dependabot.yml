@@ -16,3 +16,22 @@ updates:
     commit-message:
       prefix: ci
       include: scope
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: daily
+      time: "06:15"
+      timezone: Etc/UTC
+    allow:
+      - dependency-type: all
+    groups:
+      compatible:
+        applies-to: version-updates
+        update-types: [minor, patch]
+        patterns: ["*"]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+    commit-message:
+      prefix: build
+      include: scope

@@ -32,3 +32,18 @@ is still revalidated by that guard; no earlier green result authorizes it.
 All commit messages and PR titles use `type(scope): description`, with accurate
 breaking-change markers and footers where applicable. Commits are signed. Work
 in an exclusive non-main branch and use a PR; the initial main seed is complete.
+
+## Rust validation and publication
+
+Use the pinned Rust toolchain and `./scripts/fmt.sh` for formatting. Local
+Rhusky hooks validate scoped Conventional Commits, formatting and Clippy.
+`cargo test --locked` exercises the implementation; `python3 scripts/test-package.py`
+checks the shipped archive and runs its tests with the same compiler.
+`cargo doc --no-deps --all-features` checks the API documentation.
+
+The shared tested-main pipeline prepares one exact revision, tests it on Linux
+and Windows, validates its package and publishes that revision to crates.io.
+The first manifest is `0.1.0-alpha.1`; GitHub marks prerelease versions accordingly.
+Minor and major release plans require the owner's protected-environment review.
+A dependency update uses this same path. No manual or tag-triggered second
+publisher exists. A draft release is completed only after registry publication.

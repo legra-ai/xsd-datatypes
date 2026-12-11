@@ -1,0 +1,9 @@
+This crate extracts public datatype implementations and tests from rdf-reasoning
+2.20.0, revision 4f6bf65b811621aeda3e5f9183826c9372204aa3.
+Source: https://github.com/legra-ai/rdf-reasoning
+Copyright DataRoad Inc, Delaware, USA, trading as Legra.
+Licensed under MIT OR Apache-2.0; see the included license texts.
+
+RDF recognition maps, RDF-only datatypes, inference rules and OWL numeric policy
+are not included. XML character/name predicates and generic exact numbers are
+shared support for the extracted XSD mappings.
