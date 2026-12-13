@@ -10,7 +10,7 @@ Rust, designed for reuse by RDF parsers, semantic libraries and execution engine
 
 The first alpha implements 23 XSD datatypes with checked lexical mappings,
 original spelling, typed values and checked JSON/binary serialization.
-It is prepared for publication; a merged release is not implied by this source.
+Version `0.1.0-alpha.1` is [published on crates.io](https://crates.io/crates/xsd-datatypes/0.1.0-alpha.1).
 See [implemented coverage and limits](docs/coverage.md) for the precise scope.
 
 ```rust
