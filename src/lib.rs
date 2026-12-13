@@ -59,3 +59,11 @@ mod xsd_string_transport_tests;
 
 mod borrowed_string;
 pub use borrowed_string::XsdStringRef;
+
+mod numeric;
+pub use numeric::{
+    NumericInterpretationError, NumericLexicalError, XSD_NUMERIC_INTERPRETATION_MAX_BYTES,
+    XsdNumericDatatype, XsdNumericInterpretation, XsdNumericValue,
+};
+#[cfg(test)]
+mod numeric_requirement_tests;

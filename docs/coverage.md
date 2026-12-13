@@ -1,11 +1,13 @@
 # Implemented coverage
 
-The first alpha contains lexical-to-value mappings for the following 23 XSD
+This source contains lexical-to-value mappings for the following 39 XSD
 1.1 datatypes. These are reusable operations for RDF 1.1 and RDF 1.2 callers;
 the crate does not select an RDF datatype recognition map or prove graph entailment.
+Released coverage is the coverage file at that version’s Git tag.
 
 | Family | Datatypes | Implemented values |
 | --- | --- | --- |
+| Numeric | `decimal`, `integer`, `float`, `double`, `nonPositiveInteger`, `negativeInteger`, `long`, `int`, `short`, `byte`, `nonNegativeInteger`, `unsignedLong`, `unsignedInt`, `unsignedShort`, `unsignedByte`, `positiveInteger` | Exact decimal/integer values and checked target-width floating identities, with separate lexical provenance. |
 | Boolean | `boolean` | Boolean value and original lexical spelling. |
 | String | `string`, `normalizedString`, `token`, `language`, `Name`, `NCName`, `NMTOKEN` | Unchanged characters with the selected lexical restrictions. |
 | Binary | `hexBinary`, `base64Binary` | Octets, distinct primitive domains, original encoded spelling. |
@@ -30,7 +32,8 @@ production/regex discrepancy is described in the
 
 ## Memory and error contracts
 
-Each owning lexical input is capped at 1,048,576 UTF-8 bytes, checked before
+Each family-owned lexical input and numeric interpretation is capped at
+1,048,576 UTF-8 bytes, checked before
 copying; duration input also has a 4,096-digit cap. `InputTooLarge`, numeric
 limits and representation refusals are distinct from invalid lexical forms.
 Generic Serde does not bound decoder allocations before callbacks or enforce
@@ -39,7 +42,14 @@ outer framing. Consumers own those limits and aggregate retained memory.
 `XsdStringRef` checks borrowed or static text without allocating or copying its
 bytes. `Xml11Characters` validates independently decoded UTF-8 fragments without
 allocation, reporting a fragment-relative offset. Callers decode partial UTF-8
-and accumulate offsets. Other owning family interpreters require one complete,
+and accumulate offsets. `XsdNumericInterpretation` borrows or owns original lexical text while numeric
+conversion may allocate. Its checked constructor retains the exact selector and
+recomputes its value during Serde decoding. A lending decoder borrows decoded
+text; escaped JSON may own the decoded lexical string. It does not promise
+universal borrow-only deserialization. `into_owned` moves numeric payloads and
+only copies lexical bytes when their storage is borrowed.
+
+Other owning family interpreters require one complete,
 bounded lexical string and may allocate values and retained spelling; they do
 not claim incremental or zero-copy conversion.
 
@@ -55,8 +65,10 @@ string does not validate it at compile time; checked values use runtime construc
 
 ## Evidence and source mapping
 
-The source is extracted from `rdf-reasoning` 2.20.0 at
-`4f6bf65b811621aeda3e5f9183826c9372204aa3`; see [NOTICE](../NOTICE).
+The nonnumeric source is extracted from `rdf-reasoning` 2.20.0 at
+`4f6bf65b811621aeda3e5f9183826c9372204aa3`; numeric mappings and tests use the
+shared implementation at `4ed4a611ab70f902f807630023a67087dc3a524f` (2.21.0).
+See [NOTICE](../NOTICE).
 The original requirement markers in these tests identify the same contracts:
 
 | Source tests | Extracted tests |
@@ -70,6 +82,17 @@ The original requirement markers in these tests identify the same contracts:
 | `src/xsd_duration_tests.rs` | Same path. |
 | `tests/exact_numbers.rs` | Same path, importing the extracted crate. |
 
+Numeric requirement markers from `src/numeric_requirement_tests.rs` retain their
+paths and semantic cases. The policy-independent portions of
+`tests/numeric_lexical.rs`, `tests/floating_lexical.rs` and
+`tests/owl_numeric_domain.rs` are extracted to the corresponding numeric lexical,
+floating and `tests/numeric_identity.rs` suites. OWL real/rational membership
+and inference-clause fixtures stay in the RDF consumer.
+
+`tests/numeric_interpretation.rs` checks all sixteen numeric selectors, exact
+lexical provenance, borrowed/static/owned storage, nested text/binary transport,
+forged payloads and byte boundaries.
+
 `tests/extraction_contract.rs` checks cross-family use and shared primitives.
 `tests/borrowed_strings.rs` checks pointer identity, static input, checked nested
 Serde and non-borrowable input refusal. A compile-fail doctest checks that a
@@ -78,11 +101,15 @@ shipped Rust tests from an extracted archive with the pinned compiler.
 
 ## Remaining work
 
-The crate does not provide XSD numeric datatype parsing or selectors, a complete
-XSD datatype catalog, arbitrary facets, calendar timeline comparison, general
-duration ordering, canonical formatting or a schema whitespace-preprocessing API.
-`ExactNumber` alone is not an XSD numeric datatype interpreter. The 39-selector
-RDF dispatcher and OWL numeric policy are outside this first extraction.
+The crate does not provide a complete XSD datatype catalog, arbitrary facets,
+calendar timeline comparison, general duration ordering, canonical formatting
+or a schema whitespace-preprocessing API. Numeric value identity is separate
+from arithmetic equality and ordering: primitive spaces and floating signed
+zeros are distinct, while each floating space has one canonical NaN identity.
+The 39-selector RDF dispatcher and OWL real/rational policy belong to the RDF
+consumer. Low-level numeric `parse_lexical` is caller-budgeted and preserves the
+donor’s input contract; the 1 MiB cap belongs to checked numeric interpretation.
+See [the numeric decision](decisions/0002-standard-numeric-values.md).
 
 `rdflib-compat` is a requirement, not an implemented Cargo feature. No empty
 feature claims compatibility. Complete incremental interpreters, borrowed views

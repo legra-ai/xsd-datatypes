@@ -8,13 +8,13 @@ Rust, designed for reuse by RDF parsers, semantic libraries and execution engine
 
 ## Project status
 
-The first alpha implements 23 XSD datatypes with checked lexical mappings,
+This source implements 39 XSD datatypes with checked lexical mappings,
 original spelling, typed values and checked JSON/binary serialization.
-Version `0.1.0-alpha.1` is [published on crates.io](https://crates.io/crates/xsd-datatypes/0.1.0-alpha.1).
+The [published releases](https://crates.io/crates/xsd-datatypes) have version-specific coverage; consult the coverage file at the installed version’s Git tag.
 See [implemented coverage and limits](docs/coverage.md) for the precise scope.
 
 ```rust
-use xsd_datatypes::{XsdBooleanValue, XsdStringDatatype};
+use xsd_datatypes::{XsdBooleanValue, XsdStringDatatype, XsdNumericDatatype};
 
 let flag = XsdBooleanValue::parse_lexical("1")?;
 assert!(flag.value());
@@ -23,6 +23,9 @@ assert_eq!(flag.lexical(), "1");
 let input = String::from("item");
 let name = XsdStringDatatype::NcName.borrow_lexical(&input)?;
 assert_eq!(name.value().as_ptr(), input.as_ptr()); // borrows the original bytes
+
+let number = XsdNumericDatatype::Integer.borrow_lexical("001")?;
+assert_eq!(number.lexical(), "001"); // original spelling, with an exact value
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
