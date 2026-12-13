@@ -7,3 +7,7 @@ Licensed under MIT OR Apache-2.0; see the included license texts.
 RDF recognition maps, RDF-only datatypes, inference rules and OWL numeric policy
 are not included. XML character/name predicates and generic exact numbers are
 shared support for the extracted XSD mappings.
+
+Numeric lexical/value implementations and applicable regression cases are also
+extracted from rdf-reasoning 2.21.0, revision
+4ed4a611ab70f902f807630023a67087dc3a524f, with OWL policy excluded.

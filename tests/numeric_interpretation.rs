@@ -1,5 +1,6 @@
 //! Checked selectors, borrowed lexical provenance and exact numeric identities.
 use serde::{Deserialize, Serialize};
+use std::borrow::Cow;
 use xsd_datatypes::{
     NumericInterpretationError as E, NumericLexicalError as L, XsdNumericDatatype as D,
     XsdNumericInterpretation as I, XsdNumericValue as V,
@@ -102,4 +103,68 @@ fn interpretation_byte_refusal_is_not_lexical_invalidity() {
         D::Integer.interpret("no").unwrap_err(),
         E::Lexical(L::InvalidLexicalForm)
     );
+}
+
+#[test]
+fn every_numeric_selector_round_trips_its_original_provenance() {
+    for datatype in D::ALL {
+        let lexical = match datatype {
+            D::NegativeInteger => "-0001",
+            D::NonPositiveInteger => "-000",
+            D::Float => "-0.0e0",
+            D::Double => "NaN",
+            _ => "+0001",
+        };
+        let original = datatype.borrow_lexical(lexical).unwrap();
+        let json = serde_json::to_string(&original).unwrap();
+        let restored: I<'_> = serde_json::from_str(&json).unwrap();
+        assert_eq!(restored.datatype(), datatype);
+        assert_eq!(restored.lexical(), lexical);
+        assert_eq!(restored.value(), original.value());
+        let bytes = postcard::to_allocvec(&original).unwrap();
+        let restored: I<'_> = postcard::from_bytes(&bytes).unwrap();
+        assert_eq!(restored.datatype(), datatype);
+        assert_eq!(restored.lexical(), lexical);
+        assert_eq!(restored.value(), original.value());
+    }
+}
+
+#[test]
+fn decoding_rejects_forged_payloads_and_derived_range_violations() {
+    let cached = r#"{"datatype":"http://www.w3.org/2001/XMLSchema#integer","lexical":"001","value":{"float":0}}"#;
+    assert!(serde_json::from_str::<I<'_>>(cached).is_err());
+    #[derive(Serialize)]
+    struct Wire<'a> {
+        datatype: D,
+        lexical: &'a str,
+    }
+    for wire in [
+        Wire {
+            datatype: D::UnsignedByte,
+            lexical: "256",
+        },
+        Wire {
+            datatype: D::Integer,
+            lexical: "1.5",
+        },
+    ] {
+        let json = serde_json::to_string(&wire).unwrap();
+        assert!(serde_json::from_str::<I<'_>>(&json).is_err());
+        assert!(postcard::from_bytes::<I<'_>>(&postcard::to_allocvec(&wire).unwrap()).is_err());
+    }
+}
+
+#[test]
+fn owning_storage_moves_and_the_exact_byte_boundary_is_admitted() {
+    let lexical = String::from("+001");
+    let pointer = lexical.as_ptr();
+    let owned = I::try_new(D::Integer, Cow::Owned(lexical))
+        .unwrap()
+        .into_owned();
+    assert_eq!(owned.lexical().as_ptr(), pointer);
+    // bounded: one all-zero lexical string checks the documented input boundary.
+    let boundary = "0".repeat(xsd_datatypes::XSD_NUMERIC_INTERPRETATION_MAX_BYTES);
+    let borrowed = D::Integer.borrow_lexical(&boundary).unwrap();
+    assert_eq!(borrowed.lexical().as_ptr(), boundary.as_ptr());
+    assert_eq!(borrowed.value(), &V::try_from_decimal("0", 0).unwrap());
 }

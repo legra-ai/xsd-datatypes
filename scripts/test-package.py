@@ -16,9 +16,9 @@ def main():
     ).split()[0]
     environment = dict(os.environ, RUSTUP_TOOLCHAIN=toolchain)
     tests = subprocess.check_output(
-        ["git", "ls-files", "tests/", "src/"], cwd=root, text=True
+        ["git", "ls-files", "tests/", "src/", "docs/"], cwd=root, text=True
     ).splitlines()
-    tests = [name for name in tests if name.endswith(".rs")]
+    tests = [name for name in tests if name.endswith(".rs") or (name.startswith("docs/") and name.endswith(".md"))]
     if not any(name.startswith("tests/") for name in tests):
         raise RuntimeError("No tracked integration tests found")
     with tempfile.TemporaryDirectory(prefix="xsd-datatypes-package-") as directory:
