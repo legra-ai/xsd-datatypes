@@ -4,9 +4,9 @@ version = 4
 
 [[package]]
 name = "async-fs-io"
-version = "0.2.19"
+version = "0.2.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ba786eee16a221b3070e4240ce27bb14d25bf42a183f894dd03cd45fb22a03d8"
+checksum = "35531ed670a1bdee0668fb216a872565840e76ddc834d6caf5ba425119ed4e37"
 dependencies = [
  "fs2",
  "tempfile",
@@ -135,9 +135,9 @@ dependencies = [
 
 [[package]]
 name = "iri-rfc3987"
-version = "0.3.15"
+version = "0.3.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7ef2f667c3bd8372408290bc2acf15aef320901712d83ee523d55f1918a24ef7"
+checksum = "836a3819758fd40ce26eecbe1be94342b1e74fc6de8bca525ce9f85da9d917a5"
 dependencies = [
  "borrow-or-share",
  "ref-cast",
