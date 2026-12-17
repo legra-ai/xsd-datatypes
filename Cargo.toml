@@ -1,6 +1,6 @@
 [package]
 name = "xsd-datatypes"
-version = "0.1.0-alpha.5"
+version = "0.1.0-alpha.6"
 description = "Checked XML Schema datatype lexical mappings and exact values"
 authors = ["Jacobus Geluk <jacobus.geluk@dataroad.com>"]
 edition = "2024"
