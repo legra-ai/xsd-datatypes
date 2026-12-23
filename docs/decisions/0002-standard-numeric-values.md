@@ -22,6 +22,11 @@ ordering and RDF term identity. Checked JSON and binary transport rejects
 non-decimal rational payloads, noncanonical NaN encodings and unknown variants.
 The shared membership operation owns standard integer ranges and sign restrictions.
 
+`XsdNumericValue::to_exact` gives the mathematical value, an `XsdExactValue`, for callers
+that compare numbers of different value spaces. A binary floating value keeps the value
+that it was rounded to. Both zeros are one value, and float and double share their
+infinities and NaN. It changes no identity: callers choose which of the two they compare.
+
 `XsdNumericInterpretation` couples the selected datatype, unchanged lexical text
 and computed value. Its lexical storage is a borrowed slice or an owned string;
 private construction and checked Serde recompute the value from the selector and

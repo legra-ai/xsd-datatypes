@@ -1,5 +1,5 @@
 //! Checked numeric primitive identities, separate from mathematical equality.
-use crate::{ExactNumber, ExactNumberError, XsdNumericDatatype};
+use crate::{ExactNumber, ExactNumberError, XsdExactValue, XsdNumericDatatype};
 
 #[derive(Clone, Debug, Eq, PartialEq, Hash, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
@@ -59,6 +59,16 @@ impl XsdNumericValue {
             NumericWire::Decimal(_) => true,
             NumericWire::Float(bits) => f32::from_bits(*bits).is_finite(),
             NumericWire::Double(bits) => f64::from_bits(*bits).is_finite(),
+        }
+    }
+
+    /// The mathematical value, which numbers of different value spaces can share.
+    #[must_use]
+    pub fn to_exact(&self) -> XsdExactValue {
+        match &self.0 {
+            NumericWire::Decimal(value) => XsdExactValue::Finite(value.clone()),
+            NumericWire::Float(bits) => f64::from(f32::from_bits(*bits)).into(),
+            NumericWire::Double(bits) => f64::from_bits(*bits).into(),
         }
     }
 
