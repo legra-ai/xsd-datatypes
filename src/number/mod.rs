@@ -4,6 +4,7 @@ use std::fmt;
 
 mod integer_range;
 mod normalization;
+mod order;
 mod representation;
 use representation::NumberWire;
 

@@ -1,5 +1,6 @@
 //! Checked local calendar identities, separate from timeline equality.
 mod lexical;
+mod order;
 use crate::ExactNumber;
 use lexical::Lexical;
 use num_bigint::BigInt;

@@ -3,6 +3,7 @@ mod exact;
 mod floating;
 mod interpretation;
 mod lexical;
+mod order;
 mod selector;
 mod value;
 pub use exact::XsdExactValue;
