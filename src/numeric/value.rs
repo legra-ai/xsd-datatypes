@@ -3,7 +3,7 @@ use crate::{ExactNumber, ExactNumberError, XsdExactValue, XsdNumericDatatype};
 
 #[derive(Clone, Debug, Eq, PartialEq, Hash, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
-enum NumericWire {
+pub(super) enum NumericWire {
     Decimal(ExactNumber),
     Float(u32),
     Double(u64),
@@ -18,7 +18,7 @@ enum NumericWire {
 /// literals, implement facets, or enable datatype rules or complete presets.
 #[derive(Clone, Debug, Eq, PartialEq, Hash, serde::Deserialize)]
 #[serde(try_from = "NumericWire")]
-pub struct XsdNumericValue(NumericWire);
+pub struct XsdNumericValue(pub(super) NumericWire);
 
 impl XsdNumericValue {
     // XML Schema has a single NaN value in each floating space. Use fixed

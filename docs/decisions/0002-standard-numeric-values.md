@@ -27,6 +27,10 @@ that compare numbers of different value spaces. A binary floating value keeps th
 that it was rounded to. Both zeros are one value, and float and double share their
 infinities and NaN. It changes no identity: callers choose which of the two they compare.
 
+`XsdNumericValue::compare` is `<` and `=` of SPARQL: two decimals are compared exactly, and
+numbers of different value spaces after promotion to float or double. It never multiplies
+out powers that make the answer clear, so enormous exponents cost nothing.
+
 `XsdNumericInterpretation` couples the selected datatype, unchanged lexical text
 and computed value. Its lexical storage is a borrowed slice or an owned string;
 private construction and checked Serde recompute the value from the selector and
@@ -41,7 +45,7 @@ Serde carries only datatype and lexical text for an interpretation, and refuses
 cached semantic payloads and unknown fields. A lending decoder borrows decoded
 text; a decoder requiring owned text allocates it explicitly through the storage
 contract. This is not an unconditional borrow-only decoder. Outer framing and
-pre-callback allocation limits belong to the caller. No ordering, canonical
+pre-callback allocation limits belong to the caller. No canonical
 formatter, RDF recognition map, compatibility profile or inference rule is selected.
 
 `rdf-reasoning` owns OWL real/rational membership, finite-only OWL policy,

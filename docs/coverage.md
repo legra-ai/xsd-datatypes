@@ -26,6 +26,14 @@ The raw lexical mappings perform no XML Schema pre-lexical whitespace
 processing. String/name character productions use XML 1.1. Calendar identity
 is local-field identity, not timeline equality. Duration equality compares
 months and seconds without inventing a fixed conversion between them.
+
+Order is separate from identity. `compare` of `XsdNumericValue`, `XsdCalendarValue` and
+`XsdDurationValue` says which value is less, or that there is no certain answer:
+
+- Numbers are promoted as in SPARQL 1.1 and XPath 3.1. `NaN` has no order.
+- Calendar values are compared as instants. If only one has a time zone, there is an
+  answer only if every time zone of the other gives the same one.
+- Durations have one if their months and their seconds do not disagree.
 The defining duration productions admit `PT.5S` and `PT1.S`; the known
 production/regex discrepancy is described in the
 [donor decision](https://github.com/legra-ai/rdf-reasoning/blob/4f6bf65b811621aeda3e5f9183826c9372204aa3/docs/decisions/0032-xsd-duration-values.md).
@@ -102,9 +110,9 @@ shipped Rust tests from an extracted archive with the pinned compiler.
 ## Remaining work
 
 The crate does not provide a complete XSD datatype catalog, arbitrary facets,
-calendar timeline comparison, general duration ordering, canonical formatting
+an order of durations such as `P1M` and `P40D`, canonical formatting
 or a schema whitespace-preprocessing API. Numeric value identity is separate
-from arithmetic equality and ordering: primitive spaces and floating signed
+from arithmetic equality and order: primitive spaces and floating signed
 zeros are distinct, while each floating space has one canonical NaN identity.
 The 39-selector RDF dispatcher and OWL real/rational policy belong to the RDF
 consumer. Low-level numeric `parse_lexical` is caller-budgeted and preserves the

@@ -4,6 +4,7 @@
 use crate::ExactNumber;
 use num_bigint::BigInt;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
+use std::cmp::Ordering;
 use std::fmt;
 use std::hash::{Hash, Hasher};
 
@@ -129,6 +130,23 @@ impl XsdDurationValue {
     /// Exact signed decimal second component.
     pub fn seconds(&self) -> &ExactNumber {
         &self.seconds
+    }
+}
+impl XsdDurationValue {
+    /// Which duration is shorter, or `None` if that is not certain.
+    ///
+    /// Months have no fixed length in days, so there is an answer only if the months and
+    /// the seconds do not disagree: `P1M` is shorter than `P1M1D`, and nothing is said about
+    /// `P1M` and `P30D`. Two values of `xsd:dayTimeDuration`, or two of
+    /// `xsd:yearMonthDuration`, always have one.
+    #[must_use]
+    pub fn compare(&self, other: &Self) -> Option<Ordering> {
+        let months = self.months.cmp(&other.months);
+        let seconds = self.seconds.compare(&other.seconds)?;
+        match (months, seconds) {
+            (Ordering::Equal, order) | (order, Ordering::Equal) => Some(order),
+            (months, seconds) => (months == seconds).then_some(months),
+        }
     }
 }
 impl PartialEq for XsdDurationValue {
