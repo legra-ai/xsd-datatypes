@@ -76,6 +76,8 @@ are numbers that consist largely of factors of five without zeros at the end: th
 divisions of the whole number is logarithmic, but each division costs more than linear time.
 With 1,000,000 digits such a number takes about seven times as long as ordinary digits, and
 doubling its length takes nearly three times as long. `check_lexical` pays for none of this.
+A fraction of two long numbers is reduced in less than quadratic time too, also when it is
+decoded. Its time has no limit of its own; callers budget the length.
 The public bounded integer reconstruction is for fixed XSD range checks and
 may refuse an integer even when a general `i128` conversion could represent it.
 

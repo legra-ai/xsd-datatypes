@@ -1,5 +1,5 @@
 //! Normalize one caller-owned rational value without expanding large powers.
-use super::{ExactNumber, ExactNumberError, fives::WithoutFives};
+use super::{ExactNumber, ExactNumberError, divisor::Pair, fives::WithoutFives};
 use num_bigint::{BigInt, BigUint, Sign};
 
 impl ExactNumber {
@@ -22,9 +22,9 @@ impl ExactNumber {
                 power_five: 0,
             });
         }
-        // bounded: both operands and the Euclidean temporaries belong to one numeric value.
+        // bounded: both operands and the temporaries for their divisor belong to one numeric value.
         if denominator != BigUint::from(1u8) {
-            let common = Self::gcd(numerator.clone(), denominator.clone());
+            let common = Pair::new(numerator.clone(), denominator.clone()).common_divisor();
             numerator /= &common;
             denominator /= common;
         }
@@ -47,15 +47,6 @@ impl ExactNumber {
             power_two,
             power_five,
         })
-    }
-
-    fn gcd(mut left: BigUint, mut right: BigUint) -> BigUint {
-        while right != BigUint::ZERO {
-            let remainder = left % &right;
-            left = right;
-            right = remainder;
-        }
-        left
     }
 
     fn shift(power: i64, numerator: u64, denominator: u64) -> Result<i64, ExactNumberError> {
