@@ -99,12 +99,25 @@ impl XsdCalendarDatatype {
         if lexical.len() > XSD_CALENDAR_MAX_BYTES {
             return Err(XsdCalendarError::InputTooLarge);
         }
-        let fields = Lexical::parse(lexical, self)?;
+        let fields = Lexical::parse(lexical, self)?.to_fields()?;
         Ok(XsdCalendarValue {
             datatype: self,
             lexical: lexical.to_owned(),
             fields,
         })
+    }
+
+    /// Whether a text is in the lexical space, without its value.
+    ///
+    /// This builds no number and allocates nothing, so a year or a fraction of a second may
+    /// have any length. Use it where only validity matters. There is no byte limit either:
+    /// for a longer valid text, [`Self::parse_lexical`] returns
+    /// [`XsdCalendarError::InputTooLarge`].
+    ///
+    /// # Errors
+    /// Returns [`XsdCalendarError::InvalidLexical`] for every other text.
+    pub fn check_lexical(self, lexical: &str) -> Result<(), XsdCalendarError> {
+        Lexical::parse(lexical, self).map(|_| ())
     }
 }
 

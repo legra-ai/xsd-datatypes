@@ -47,6 +47,12 @@ limits and representation refusals are distinct from invalid lexical forms.
 Generic Serde does not bound decoder allocations before callbacks or enforce
 outer framing. Consumers own those limits and aggregate retained memory.
 
+`check_lexical` of the numeric, calendar and duration selectors says whether a text is
+valid without its value. It builds no number and allocates nothing, and its time is in
+proportion to the length of the text. None of the limits above apply to it, so a text that
+is valid here can still be too large for `parse_lexical` or an interpretation. The ranges of
+the integer types are decided from the sign and the digits, before any number is built.
+
 `XsdStringRef` checks borrowed or static text without allocating or copying its
 bytes. `Xml11Characters` validates independently decoded UTF-8 fragments without
 allocation, reporting a fragment-relative offset. Callers decode partial UTF-8
@@ -100,6 +106,9 @@ and inference-clause fixtures stay in the RDF consumer.
 `tests/numeric_interpretation.rs` checks all sixteen numeric selectors, exact
 lexical provenance, borrowed/static/owned storage, nested text/binary transport,
 forged payloads and byte boundaries.
+
+`tests/long_numbers.rs` counts the allocations of the checks, and compares the checks with
+the values for many short texts.
 
 `tests/extraction_contract.rs` checks cross-family use and shared primitives.
 `tests/borrowed_strings.rs` checks pointer identity, static input, checked nested

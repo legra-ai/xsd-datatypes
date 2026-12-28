@@ -1,7 +1,7 @@
 //! Exact raw XSD duration lexical mappings, without calendar arithmetic.
 //!
 //! Membership follows the defining productions of XSD 1.1 §3.3.6.2.
-use crate::ExactNumber;
+use crate::{ExactNumber, number::Digits};
 use num_bigint::BigInt;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::cmp::Ordering;
@@ -73,19 +73,34 @@ impl XsdDurationDatatype {
         if lexical.bytes().filter(u8::is_ascii_digit).count() > XSD_DURATION_MAX_DIGITS {
             return Err(XsdDurationError::NumericLimit);
         }
-        let parts = Parts::parse(lexical)?;
-        if (self == Self::YearMonthDuration && parts.values[2..].iter().any(Option::is_some))
-            || (self == Self::DayTimeDuration && parts.values[..2].iter().any(Option::is_some))
-        {
-            return Err(XsdDurationError::InvalidLexical);
-        }
-        let (months, seconds) = parts.value()?;
+        let (months, seconds) = self.parts(lexical)?.value()?;
         Ok(XsdDurationValue {
             datatype: self,
             lexical: lexical.to_owned(),
             months,
             seconds,
         })
+    }
+    /// Whether a text is in the lexical space, without its value.
+    ///
+    /// This builds no number and allocates nothing, so a number may have any length. Use it
+    /// where only validity matters. The limits of [`Self::parse_lexical`] do not apply: for
+    /// a longer valid text, that returns [`XsdDurationError::InputTooLarge`] or
+    /// [`XsdDurationError::NumericLimit`].
+    ///
+    /// # Errors
+    /// Returns [`XsdDurationError::InvalidLexical`] for every other text.
+    pub fn check_lexical(self, lexical: &str) -> Result<(), XsdDurationError> {
+        self.parts(lexical).map(|_| ())
+    }
+    fn parts(self, lexical: &str) -> Result<Parts<'_>, XsdDurationError> {
+        let parts = Parts::parse(lexical)?;
+        if (self == Self::YearMonthDuration && parts.values[2..].iter().any(Option::is_some))
+            || (self == Self::DayTimeDuration && parts.values[..2].iter().any(Option::is_some))
+        {
+            return Err(XsdDurationError::InvalidLexical);
+        }
+        Ok(parts)
     }
 }
 impl Serialize for XsdDurationDatatype {
@@ -255,7 +270,9 @@ impl<'a> Parts<'a> {
         }
     }
     fn integer(text: &str) -> BigInt {
-        BigInt::parse_bytes(text.as_bytes(), 10).expect("validated nonempty ASCII digits")
+        Digits::try_new(text)
+            .expect("validated nonempty ASCII digits")
+            .to_integer()
     }
     fn component(&self, index: usize) -> BigInt {
         self.values[index]
@@ -271,15 +288,17 @@ impl<'a> Parts<'a> {
         if !whole.is_empty() {
             seconds += Self::integer(whole);
         }
-        // bounded: coefficient has at most total input digits plus six carry digits.
-        let mut coefficient = seconds.to_string();
-        coefficient.push_str(fraction);
+        if !fraction.is_empty() {
+            // bounded: at most total input digits plus six carry digits; the digit limit
+            // keeps the power small.
+            seconds *= BigInt::from(10).pow(fraction.len() as u32);
+            seconds += Self::integer(fraction);
+        }
         if self.negative {
             months = -months;
-            coefficient.insert(0, '-');
+            seconds = -seconds;
         }
-        let exponent = -(fraction.len() as i64);
-        let seconds = ExactNumber::try_from_decimal(&coefficient, exponent)
+        let seconds = ExactNumber::from_coefficient(seconds, -(fraction.len() as i64))
             .map_err(|_| XsdDurationError::NumericLimit)?;
         Ok((months, seconds))
     }

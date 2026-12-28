@@ -31,8 +31,12 @@ impl XsdNumericValue {
     /// # Errors
     /// Rejects invalid ASCII integer coefficients and normalized exponent overflow.
     pub fn try_from_decimal(coefficient: &str, exponent: i64) -> Result<Self, ExactNumberError> {
-        ExactNumber::try_from_decimal(coefficient, exponent)
-            .map(|value| Self(NumericWire::Decimal(value)))
+        ExactNumber::try_from_decimal(coefficient, exponent).map(Self::from_finite_decimal)
+    }
+
+    /// The caller made the number from a coefficient and a power of ten.
+    pub(super) fn from_finite_decimal(value: ExactNumber) -> Self {
+        Self(NumericWire::Decimal(value))
     }
 
     /// Construct a float-space identity, canonicalizing all NaN encodings.

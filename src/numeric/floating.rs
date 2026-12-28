@@ -19,7 +19,8 @@ impl XsdNumericDatatype {
         .map_err(|_| NumericLexicalError::InvalidLexicalForm)
     }
 
-    fn floating_grammar(lexical: &str) -> bool {
+    #[inline]
+    pub(super) fn floating_grammar(lexical: &str) -> bool {
         if matches!(lexical, "INF" | "+INF" | "-INF" | "NaN") {
             return true;
         }

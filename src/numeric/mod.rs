@@ -5,6 +5,7 @@ mod interpretation;
 mod lexical;
 mod order;
 mod selector;
+mod text;
 mod value;
 pub use exact::XsdExactValue;
 pub use interpretation::{
