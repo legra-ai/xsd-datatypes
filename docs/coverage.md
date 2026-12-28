@@ -71,7 +71,11 @@ not claim incremental or zero-copy conversion.
 and consumers. Its mathematical equality is separate from datatype identity.
 Arbitrary-precision construction is caller-budgeted; the low-level constructors
 do not impose a universal digit limit. Compact exponents are not expanded.
-Reading a decimal text of any length takes less than quadratic time.
+Reading a decimal text takes less than quadratic time, but more than linear time. The slowest
+are numbers that consist largely of factors of five without zeros at the end: the number of
+divisions of the whole number is logarithmic, but each division costs more than linear time.
+With 1,000,000 digits such a number takes about seven times as long as ordinary digits, and
+doubling its length takes nearly three times as long. `check_lexical` pays for none of this.
 The public bounded integer reconstruction is for fixed XSD range checks and
 may refuse an integer even when a general `i128` conversion could represent it.
 
