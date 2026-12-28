@@ -1,17 +1,12 @@
 //! Partial date properties are validated without filling missing fields.
 use super::{DateFields, Lexical, XsdCalendarDatatype, XsdCalendarError};
-use num_bigint::BigInt;
 
-impl Lexical {
+impl<'a> Lexical<'a> {
     pub(super) fn partial(
-        input: &str,
+        input: &'a str,
         datatype: XsdCalendarDatatype,
-    ) -> Result<DateFields, XsdCalendarError> {
-        let mut date = DateFields {
-            year: None,
-            month: None,
-            day: None,
-        };
+    ) -> Result<Self, XsdCalendarError> {
+        let mut date = Self::empty();
         match datatype {
             XsdCalendarDatatype::GYear => date.year = Some(Self::year(input)?),
             XsdCalendarDatatype::GYearMonth => {
@@ -67,7 +62,7 @@ impl Lexical {
         Ok(date)
     }
 
-    fn partial_prefix<'a>(
+    fn partial_prefix(
         input: &'a str,
         prefix: &[u8],
         length: usize,
@@ -79,7 +74,7 @@ impl Lexical {
         Ok(bytes)
     }
 
-    fn year(input: &str) -> Result<BigInt, XsdCalendarError> {
+    fn year(input: &'a str) -> Result<&'a str, XsdCalendarError> {
         let digits = input.strip_prefix('-').unwrap_or(input);
         if digits.len() < 4
             || (digits.len() > 4 && digits.starts_with('0'))
@@ -87,7 +82,7 @@ impl Lexical {
         {
             return Err(XsdCalendarError::InvalidLexical);
         }
-        BigInt::parse_bytes(input.as_bytes(), 10).ok_or(XsdCalendarError::InvalidLexical)
+        Ok(input)
     }
 
     pub(super) fn next_date(date: &mut DateFields) {
@@ -95,7 +90,7 @@ impl Lexical {
         let month = date.month.as_mut().expect("complete dateTime month");
         let day = date.day.as_mut().expect("complete dateTime day");
         *day += 1;
-        if *day > Self::days(year, *month) {
+        if *day > Self::days(Self::is_leap(year), *month) {
             *day = 1;
             *month += 1;
             if *month == 13 {

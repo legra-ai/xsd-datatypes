@@ -47,6 +47,12 @@ limits and representation refusals are distinct from invalid lexical forms.
 Generic Serde does not bound decoder allocations before callbacks or enforce
 outer framing. Consumers own those limits and aggregate retained memory.
 
+`check_lexical` of the numeric, calendar and duration selectors says whether a text is
+valid without its value. It builds no number and allocates nothing, and its time is in
+proportion to the length of the text. None of the limits above apply to it, so a text that
+is valid here can still be too large for `parse_lexical` or an interpretation. The ranges of
+the integer types are decided from the sign and the digits, before any number is built.
+
 `XsdStringRef` checks borrowed or static text without allocating or copying its
 bytes. `Xml11Characters` validates independently decoded UTF-8 fragments without
 allocation, reporting a fragment-relative offset. Callers decode partial UTF-8
@@ -65,6 +71,11 @@ not claim incremental or zero-copy conversion.
 and consumers. Its mathematical equality is separate from datatype identity.
 Arbitrary-precision construction is caller-budgeted; the low-level constructors
 do not impose a universal digit limit. Compact exponents are not expanded.
+Reading a decimal text takes less than quadratic time, but more than linear time. The slowest
+are numbers that consist largely of factors of five without zeros at the end: the number of
+divisions of the whole number is logarithmic, but each division costs more than linear time.
+With 1,000,000 digits such a number takes about seven times as long as ordinary digits, and
+doubling its length takes nearly three times as long. `check_lexical` pays for none of this.
 The public bounded integer reconstruction is for fixed XSD range checks and
 may refuse an integer even when a general `i128` conversion could represent it.
 
@@ -100,6 +111,9 @@ and inference-clause fixtures stay in the RDF consumer.
 `tests/numeric_interpretation.rs` checks all sixteen numeric selectors, exact
 lexical provenance, borrowed/static/owned storage, nested text/binary transport,
 forged payloads and byte boundaries.
+
+`tests/long_numbers.rs` counts the allocations of the checks, and compares the checks with
+the values for many short texts.
 
 `tests/extraction_contract.rs` checks cross-family use and shared primitives.
 `tests/borrowed_strings.rs` checks pointer identity, static input, checked nested

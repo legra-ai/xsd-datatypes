@@ -1,4 +1,5 @@
 //! Explicit standard numeric selectors, independent of RDF/OWL policy.
+use super::text::NumberText;
 use crate::{ExactNumber, NumericLexicalError};
 use num_bigint::Sign;
 use serde::{
@@ -134,6 +135,20 @@ impl XsdNumericDatatype {
             _ => self.integer_bounds().is_some_and(|(min, max)| {
                 value
                     .range_integer()
+                    .is_some_and(|integer| (min..=max).contains(&integer))
+            }),
+        }
+    }
+
+    /// [`Self::contains_integer`] for the text of a number, from its sign and its length.
+    pub(super) fn admits(self, text: &NumberText) -> bool {
+        match self {
+            Self::NonPositiveInteger => text.negative || text.is_zero(),
+            Self::NegativeInteger => text.negative && !text.is_zero(),
+            Self::NonNegativeInteger => !text.negative || text.is_zero(),
+            Self::PositiveInteger => !text.negative && !text.is_zero(),
+            _ => self.integer_bounds().is_none_or(|(min, max)| {
+                text.short()
                     .is_some_and(|integer| (min..=max).contains(&integer))
             }),
         }

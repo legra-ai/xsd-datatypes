@@ -64,7 +64,7 @@ impl XsdCalendarValue {
         let year = year.unwrap_or_else(|| BigInt::from(1972));
         let month = date.and_then(|date| date.month).unwrap_or(12);
         let day = date.and_then(|date| date.day);
-        let day = day.unwrap_or_else(|| Lexical::days(&year, month));
+        let day = day.unwrap_or_else(|| Lexical::days(Lexical::is_leap(&year), month));
         let zero = || ExactNumber::try_from_integer("0").expect("zero is an integer");
         let time = self.fields.time.clone();
         let (hour, minute, seconds) = time.unwrap_or_else(|| (0, 0, zero()));
@@ -98,7 +98,8 @@ impl DateFields {
             (&before - rest) / years
         };
         let leaps = every(4) - every(100) + every(400);
-        let months = (1..month).map(|month| u16::from(Lexical::days(year, month)));
+        let is_leap = Lexical::is_leap(year);
+        let months = (1..month).map(|month| u16::from(Lexical::days(is_leap, month)));
         year * 365 + leaps + (months.sum::<u16>() + u16::from(day) - 1)
     }
 }

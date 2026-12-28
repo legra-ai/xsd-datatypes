@@ -1,4 +1,5 @@
 //! Shared XML Schema numeric lexical mapping, independent of RDF storage.
+use super::text::NumberText;
 use crate::{XsdNumericDatatype, XsdNumericValue};
 use std::fmt;
 
@@ -49,31 +50,35 @@ impl XsdNumericDatatype {
         if matches!(self, Self::Float | Self::Double) {
             return self.parse_floating(lexical);
         }
-        let unsigned = lexical.strip_prefix(['+', '-']).unwrap_or(lexical);
-        let mut digits = 0usize;
-        let mut point = None;
-        for (index, byte) in unsigned.bytes().enumerate() {
-            if byte.is_ascii_digit() {
-                digits += 1;
-            } else if byte == b'.' && self == Self::Decimal && point.is_none() {
-                point = Some(index);
-            } else {
-                return Err(NumericLexicalError::InvalidLexicalForm);
-            }
+        // The range is decided from the text, before any number is built.
+        let text = self.number_text(lexical)?;
+        text.to_value(lexical)
+    }
+
+    /// Whether [`Self::parse_lexical`] accepts a text, without its value.
+    ///
+    /// This reads the text once, builds no number and allocates nothing, so a number may
+    /// have any length. Use it where only validity matters. There is no byte limit either:
+    /// a text that is valid here can still exceed
+    /// [`crate::XSD_NUMERIC_INTERPRETATION_MAX_BYTES`].
+    ///
+    /// # Errors
+    /// The error of [`Self::parse_lexical`]: invalid grammar, or a derived range violation.
+    pub fn check_lexical(self, lexical: &str) -> Result<(), NumericLexicalError> {
+        if matches!(self, Self::Float | Self::Double) {
+            return Self::floating_grammar(lexical)
+                .then_some(())
+                .ok_or(NumericLexicalError::InvalidLexicalForm);
         }
-        if digits == 0 {
-            return Err(NumericLexicalError::InvalidLexicalForm);
-        }
-        let scale = point.map_or(0, |index| unsigned.len() - index - 1);
-        let exponent =
-            i64::try_from(scale).map_err(|_| NumericLexicalError::RepresentationOverflow)?;
-        // bounded: one caller-supplied lexical value; no graph data is retained.
-        let coefficient = lexical.replace('.', "");
-        let value = XsdNumericValue::try_from_decimal(&coefficient, -exponent)
-            .map_err(|_| NumericLexicalError::RepresentationOverflow)?;
-        if !value.is_member_of(self) {
+        self.number_text(lexical).map(|_| ())
+    }
+
+    fn number_text(self, lexical: &str) -> Result<NumberText, NumericLexicalError> {
+        let text = NumberText::scan(lexical.bytes(), self == Self::Decimal)
+            .ok_or(NumericLexicalError::InvalidLexicalForm)?;
+        if !self.admits(&text) {
             return Err(NumericLexicalError::OutOfRange);
         }
-        Ok(value)
+        Ok(text)
     }
 }
