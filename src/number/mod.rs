@@ -3,6 +3,7 @@ use num_bigint::{BigInt, BigUint};
 use std::fmt;
 
 mod digits;
+mod divisor;
 mod fives;
 mod integer_range;
 mod normalization;
