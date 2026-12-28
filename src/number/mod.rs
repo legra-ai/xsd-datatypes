@@ -3,6 +3,7 @@ use num_bigint::{BigInt, BigUint};
 use std::fmt;
 
 mod digits;
+mod fives;
 mod integer_range;
 mod normalization;
 mod order;
@@ -66,7 +67,7 @@ impl ExactNumber {
     /// # Errors
     /// Returns an error for invalid signed ASCII integer digits or exponent overflow.
     pub fn try_from_integer(integer: &str) -> Result<Self, ExactNumberError> {
-        Self::try_from_fraction(integer, "1")
+        Self::try_from_decimal(integer, 0)
     }
 
     /// Construct an exact fraction; signs and common factors are normalized.
@@ -85,7 +86,13 @@ impl ExactNumber {
     /// # Errors
     /// Returns an error for an invalid coefficient or normalized exponent overflow.
     pub fn try_from_decimal(coefficient: &str, exponent: i64) -> Result<Self, ExactNumberError> {
-        Self::from_coefficient(Self::integer(coefficient)?, exponent)
+        let digits = Digits::try_new(coefficient).ok_or(ExactNumberError::InvalidInteger)?;
+        let (digits, zeros) = digits.split_zeros();
+        let exponent = i64::try_from(zeros)
+            .ok()
+            .and_then(|zeros| exponent.checked_add(zeros))
+            .ok_or(ExactNumberError::ExponentOverflow)?;
+        Self::from_coefficient(digits.to_integer(), exponent)
     }
 
     /// [`Self::try_from_decimal`] for a coefficient that is already a number.

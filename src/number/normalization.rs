@@ -1,5 +1,5 @@
 //! Normalize one caller-owned rational value without expanding large powers.
-use super::{ExactNumber, ExactNumberError};
+use super::{ExactNumber, ExactNumberError, fives::WithoutFives};
 use num_bigint::{BigInt, BigUint, Sign};
 
 impl ExactNumber {
@@ -23,25 +23,27 @@ impl ExactNumber {
             });
         }
         // bounded: both operands and the Euclidean temporaries belong to one numeric value.
-        let common = Self::gcd(numerator.clone(), denominator.clone());
-        numerator /= &common;
-        denominator /= common;
+        if denominator != BigUint::from(1u8) {
+            let common = Self::gcd(numerator.clone(), denominator.clone());
+            numerator /= &common;
+            denominator /= common;
+        }
         let numerator_two = numerator.trailing_zeros().expect("nonzero numerator");
         let denominator_two = denominator.trailing_zeros().expect("nonzero denominator");
         numerator >>= numerator_two;
         denominator >>= denominator_two;
-        let (numerator, numerator_five) = Self::remove_fives(numerator)?;
-        let (denominator, denominator_five) = Self::remove_fives(denominator)?;
+        let numerator = WithoutFives::new(numerator);
+        let denominator = WithoutFives::new(denominator);
         power_two = Self::shift(power_two, numerator_two, denominator_two)?;
-        power_five = Self::shift(power_five, numerator_five, denominator_five)?;
+        power_five = Self::shift(power_five, numerator.power, denominator.power)?;
         let sign = if numerator_sign == denominator_sign {
             Sign::Plus
         } else {
             Sign::Minus
         };
         Ok(Self {
-            numerator: BigInt::from_biguint(sign, numerator),
-            denominator,
+            numerator: BigInt::from_biguint(sign, numerator.value),
+            denominator: denominator.value,
             power_two,
             power_five,
         })
@@ -54,20 +56,6 @@ impl ExactNumber {
             right = remainder;
         }
         left
-    }
-
-    fn remove_fives(mut value: BigUint) -> Result<(BigUint, u64), ExactNumberError> {
-        let mut power = 0u64;
-        // bounded: two fixed factors; 5^27 fits in u64 and removes long zero tails in chunks.
-        for (factor, count) in [(7_450_580_596_923_828_125u64, 27u64), (5, 1)] {
-            while &value % factor == BigUint::ZERO {
-                value /= factor;
-                power = power
-                    .checked_add(count)
-                    .ok_or(ExactNumberError::ExponentOverflow)?;
-            }
-        }
-        Ok((value, power))
     }
 
     fn shift(power: i64, numerator: u64, denominator: u64) -> Result<i64, ExactNumberError> {
