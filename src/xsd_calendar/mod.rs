@@ -1,4 +1,5 @@
 //! Checked local calendar identities, separate from timeline equality.
+mod canonical;
 mod lexical;
 mod order;
 use crate::ExactNumber;

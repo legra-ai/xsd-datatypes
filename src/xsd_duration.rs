@@ -6,6 +6,7 @@ use num_bigint::BigInt;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::cmp::Ordering;
 use std::fmt;
+mod canonical;
 use std::hash::{Hash, Hasher};
 
 /// Maximum original UTF-8 bytes per duration literal.

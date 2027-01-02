@@ -1,5 +1,6 @@
 #![doc = include_str!("../README.md")]
 
+mod canonical;
 mod xml;
 pub use xml::{Xml11CharacterError, Xml11Characters, Xml11Name};
 mod number;
@@ -63,7 +64,8 @@ pub use borrowed_string::XsdStringRef;
 mod numeric;
 pub use numeric::{
     NumericInterpretationError, NumericLexicalError, XSD_NUMERIC_INTERPRETATION_MAX_BYTES,
-    XsdExactValue, XsdNumericDatatype, XsdNumericInterpretation, XsdNumericValue,
+    XsdDecimalCanonicalForm, XsdExactValue, XsdNumericDatatype, XsdNumericInterpretation,
+    XsdNumericValue,
 };
 #[cfg(test)]
 mod numeric_requirement_tests;

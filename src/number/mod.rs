@@ -2,6 +2,7 @@
 use num_bigint::{BigInt, BigUint};
 use std::fmt;
 
+mod decimal;
 mod digits;
 mod divisor;
 mod fives;

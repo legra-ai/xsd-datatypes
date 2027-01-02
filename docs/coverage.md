@@ -38,6 +38,41 @@ The defining duration productions admit `PT.5S` and `PT1.S`; the known
 production/regex discrepancy is described in the
 [donor decision](https://github.com/legra-ai/rdf-reasoning/blob/4f6bf65b811621aeda3e5f9183826c9372204aa3/docs/decisions/0032-xsd-duration-values.md).
 
+## Canonical forms
+
+The canonical form of XSD 1.1 is made only when it is asked for, and never replaces the
+original text of a value.
+
+| Family | Operation | Rules |
+| --- | --- | --- |
+| `decimal` and the thirteen integer types | `XsdNumericDatatype::decimal_canonical_form` of a text and `XsdNumericInterpretation::decimal_canonical_form` give an `XsdDecimalCanonicalForm`, with `canonical_lexical`, `write_canonical` and `Display`. | `decimalCanonicalMap`: no `+`, no zeros in front, no point for a whole number (`1.0` is `1`), otherwise no zeros at the end and a digit before the point (`.50` is `0.5`); zero is `0`. |
+| Calendar | `XsdCalendarValue::canonical_lexical` and `write_canonical`. | Appendix E.3.6: the offset stays and zero is `Z`; no zeros at the end of the fraction of a second; `24:00:00` is `00:00:00` of the next day, and of the same `time`; the year zero is `0000`. |
+| Duration | `XsdDurationValue::canonical_lexical` and `write_canonical`. | Appendix E.2: `P14M` is `P1Y2M`, `PT36H` is `P1DT12H`, `PT.5S` is `PT0.5S`; days and months are never carried into each other; zero has no sign and is `PT0S`, or `P0M` for `yearMonthDuration`. |
+
+The numeric form is made from the text. It builds no number, allocates nothing when it is
+written, and has no limit to the length of the text. Its text is borrowed from the input
+where the form is a part of it. The calendar form is written from the original text in the
+same way; the duration form is written from the months and seconds, and allocates those
+numbers. `canonical_lexical` of a calendar or duration value borrows the original text if
+that is the form already.
+
+A canonical form is not a key for equality. It does not say which datatype a value has, and
+equal instants with different offsets keep different forms.
+
+Not implemented:
+
+- The canonical forms of `float` and `double`. `decimal_canonical_form` returns
+  `UnsupportedDatatype` and `None` for them.
+- A canonical form of an `XsdNumericValue` without its text. Such a value can be made with
+  a power of ten whose digits have no bound, so that form needs a digit limit set by the
+  caller. There is no form of all sixteen numeric datatypes under one name either.
+- The canonical forms of the string, binary, boolean and URI families.
+
+A canonical form can be a little longer than its text: `.5` becomes `0.5`, the year after
+`9999` has five digits, and the parts of a duration can have a few more digits together than
+its text. So the form of a text at a limit of `parse_lexical` or of a numeric interpretation
+can be above that limit. It is still a valid text for `check_lexical`.
+
 ## Memory and error contracts
 
 Each family-owned lexical input and numeric interpretation is capped at
@@ -118,6 +153,12 @@ forged payloads and byte boundaries.
 `tests/long_numbers.rs` counts the allocations of the checks, and compares the checks with
 the values for many short texts.
 
+`tests/canonical_numbers.rs`, `tests/canonical_calendar.rs` and
+`tests/canonical_durations.rs` check each canonical form against a separate simple version
+of the mappings of XSD 1.1, for all short texts and for the carries between parts, and that
+a form reads back to the same value and is its own form. `tests/canonical_allocations.rs`
+counts what the forms allocate and write.
+
 `tests/extraction_contract.rs` checks cross-family use and shared primitives.
 `tests/borrowed_strings.rs` checks pointer identity, static input, checked nested
 Serde and non-borrowable input refusal. A compile-fail doctest checks that a
@@ -127,8 +168,8 @@ shipped Rust tests from an extracted archive with the pinned compiler.
 ## Remaining work
 
 The crate does not provide a complete XSD datatype catalog, arbitrary facets,
-an order of durations such as `P1M` and `P40D`, canonical formatting
-or a schema whitespace-preprocessing API. Numeric value identity is separate
+an order of durations such as `P1M` and `P40D`, the canonical forms that the section
+above lists as not implemented, or a schema whitespace-preprocessing API. Numeric value identity is separate
 from arithmetic equality and order: primitive spaces and floating signed
 zeros are distinct, while each floating space has one canonical NaN identity.
 The 39-selector RDF dispatcher and OWL real/rational policy belong to the RDF
