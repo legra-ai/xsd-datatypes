@@ -1,4 +1,4 @@
-# ADR 0001: Shared XSD datatype semantics and lexical ownership
+# ADR 0002: Shared XSD datatype semantics and lexical ownership
 
 Status: Accepted architecture requirements; implementation coverage is separate.
 
