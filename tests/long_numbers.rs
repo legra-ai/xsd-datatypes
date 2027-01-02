@@ -4,8 +4,8 @@ use std::{
     cell::Cell,
 };
 use xsd_datatypes::{
-    NumericLexicalError, XsdCalendarDatatype as Calendar, XsdDurationDatatype as Duration,
-    XsdNumericDatatype as Numeric,
+    NumericLexicalError, XsdBase64BinaryValue as Base64, XsdCalendarDatatype as Calendar,
+    XsdDurationDatatype as Duration, XsdHexBinaryValue as Hex, XsdNumericDatatype as Numeric,
 };
 
 /// Counts the allocations of each thread, so that tests do not disturb each other.
@@ -73,6 +73,25 @@ fn checks_of_long_numbers_allocate_nothing() {
         }
         for text in [format!("P{digits}Y"), format!("-P1DT{digits}.{digits}S")] {
             let count = allocations(|| Duration::Duration.check_lexical(&text).unwrap());
+            assert_eq!(count, 0);
+        }
+    }
+}
+
+#[test]
+fn checks_of_long_binary_texts_allocate_nothing() {
+    for length in LENGTHS {
+        let digits = "AA".repeat(length / 2);
+        let spaced = "A A ".repeat(length / 4);
+        for (text, hex, base64) in [
+            (digits.as_str(), true, true),
+            (spaced.trim_end(), false, (length / 2).is_multiple_of(4)),
+            (&digits[1..], false, false),
+        ] {
+            let count = allocations(|| {
+                assert_eq!(Hex::check_lexical(text).is_ok(), hex);
+                assert_eq!(Base64::check_lexical(text).is_ok(), base64);
+            });
             assert_eq!(count, 0);
         }
     }

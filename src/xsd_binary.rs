@@ -44,10 +44,16 @@ impl BinaryValue {
         if lexical.len() > XSD_BINARY_MAX_BYTES {
             return Err(XsdBinaryError::InputTooLarge);
         }
-        let octets = match encoding {
-            Encoding::Hex => lexical::Lexical::hex(lexical)?,
-            Encoding::Base64 => lexical::Lexical::base64(lexical)?,
-        };
+        // bounded: capped input; two hex digits give one octet, and four base64 ones three.
+        let mut octets = Vec::with_capacity(match encoding {
+            Encoding::Hex => lexical.len() / 2,
+            Encoding::Base64 => lexical.len() / 4 * 3,
+        });
+        let append = |read: &[u8]| octets.extend_from_slice(read);
+        match encoding {
+            Encoding::Hex => lexical::Lexical::hex(lexical, append)?,
+            Encoding::Base64 => lexical::Lexical::base64(lexical, append)?,
+        }
         Ok(Self {
             lexical: lexical.to_owned(),
             octets,
@@ -82,6 +88,18 @@ impl XsdHexBinaryValue {
     /// [`XsdBinaryError::InputTooLarge`] resource refusal. No partial value returns.
     pub fn parse_lexical(lexical: &str) -> Result<Self, XsdBinaryError> {
         BinaryValue::parse(lexical, Encoding::Hex).map(Self)
+    }
+    /// Whether [`Self::parse_lexical`] accepts a text, without its value.
+    ///
+    /// This reads the text once and allocates nothing. Use it where only validity matters.
+    /// There is no byte limit: a text that is valid here can still exceed
+    /// [`XSD_BINARY_MAX_BYTES`].
+    ///
+    /// # Errors
+    /// Returns [`XsdBinaryError::InvalidLexical`], and never
+    /// [`XsdBinaryError::InputTooLarge`].
+    pub fn check_lexical(lexical: &str) -> Result<(), XsdBinaryError> {
+        lexical::Lexical::hex(lexical, |_| {})
     }
     /// Original lexical spelling, independent of semantic equality.
     pub fn lexical(&self) -> &str {
@@ -128,6 +146,18 @@ impl XsdBase64BinaryValue {
     /// [`XsdBinaryError::InputTooLarge`] resource refusal. No partial value returns.
     pub fn parse_lexical(lexical: &str) -> Result<Self, XsdBinaryError> {
         BinaryValue::parse(lexical, Encoding::Base64).map(Self)
+    }
+    /// Whether [`Self::parse_lexical`] accepts a text, without its value.
+    ///
+    /// This reads the text once and allocates nothing. Use it where only validity matters.
+    /// There is no byte limit: a text that is valid here can still exceed
+    /// [`XSD_BINARY_MAX_BYTES`].
+    ///
+    /// # Errors
+    /// Returns [`XsdBinaryError::InvalidLexical`], and never
+    /// [`XsdBinaryError::InputTooLarge`].
+    pub fn check_lexical(lexical: &str) -> Result<(), XsdBinaryError> {
+        lexical::Lexical::base64(lexical, |_| {})
     }
     /// Original lexical spelling, independent of semantic equality.
     pub fn lexical(&self) -> &str {
