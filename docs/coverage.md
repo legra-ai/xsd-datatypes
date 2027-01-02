@@ -106,7 +106,12 @@ not claim incremental or zero-copy conversion.
 `ExactNumber` supplies shared exact mathematical keys for calendars, durations
 and consumers. Its mathematical equality is separate from datatype identity.
 `numerator`, `denominator`, `power_two` and `power_five` give its four parts, and `compare`
-its exact order, also of fractions without a finite decimal expansion.
+its exact order, also of fractions without a finite decimal expansion. `compare` has no
+answer for two numbers of about the same size whose powers of two, or of five, differ by more
+than 2^24; just below that limit it multiplies powers of that size out.
+The numerator is a `BigInt` and the denominator a `BigUint` of `num-bigint`, and the sign of
+an integer is its `Sign`. Those types are public interface of this crate, so the version of
+`num-bigint` is part of it: a consumer uses the same one.
 Arbitrary-precision construction is caller-budgeted; the low-level constructors
 do not impose a universal digit limit. Compact exponents are not expanded.
 Reading a decimal text takes less than quadratic time, but more than linear time. The slowest

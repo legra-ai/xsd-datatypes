@@ -12,7 +12,13 @@ impl ExactNumber {
     ///
     /// Every pair of numbers has an order; this gives it for all numbers that a lexical form
     /// can make, fractions included. `None` only for two numbers of about the same size whose
-    /// powers of two or of five differ by many millions: those powers are not multiplied out.
+    /// powers of two, or of five, differ by more than 2^24 (16,777,216): those powers are
+    /// not multiplied out.
+    ///
+    /// Numbers of clearly different sizes are decided from their sizes alone. For two of
+    /// about the same size, the differences of their powers are multiplied out. Just below
+    /// the limit that builds a power of two and a power of five of that size, which takes
+    /// memory and time in proportion to it.
     #[must_use]
     pub fn compare(&self, other: &Self) -> Option<Ordering> {
         if self == other {
