@@ -9,6 +9,7 @@ mod fives;
 mod integer_range;
 mod normalization;
 mod order;
+mod parts;
 mod representation;
 pub(crate) use digits::Digits;
 use representation::NumberWire;

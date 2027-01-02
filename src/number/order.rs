@@ -8,9 +8,13 @@ impl ExactNumber {
     /// the greatest size stays well below it.
     const MAXIMUM_SPREAD: u64 = 1 << 24;
 
-    /// Which number is less. `None` only for numbers of about the same size whose powers
-    /// of two and five differ by many millions, which no lexical form can have.
-    pub(crate) fn compare(&self, other: &Self) -> Option<Ordering> {
+    /// Which number is less, exactly. Two numbers are `Equal` exactly when `==` says so.
+    ///
+    /// Every pair of numbers has an order; this gives it for all numbers that a lexical form
+    /// can make, fractions included. `None` only for two numbers of about the same size whose
+    /// powers of two or of five differ by many millions: those powers are not multiplied out.
+    #[must_use]
+    pub fn compare(&self, other: &Self) -> Option<Ordering> {
         if self == other {
             return Some(Ordering::Equal);
         }
