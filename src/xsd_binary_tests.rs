@@ -1,4 +1,7 @@
-use crate::{XsdBase64BinaryValue as Base64, XsdBinaryError as E, XsdHexBinaryValue as Hex};
+use crate::{
+    XSD_BINARY_MAX_BYTES, XsdBase64BinaryValue as Base64, XsdBinaryError as E,
+    XsdHexBinaryValue as Hex,
+};
 use std::hash::{DefaultHasher, Hash, Hasher};
 
 fn hash(value: &impl Hash) -> u64 {
@@ -206,4 +209,84 @@ fn binary_reference_fixtures_decode_all_256_octets() {
     let expected: [u8; 256] = std::array::from_fn(|index| u8::try_from(index).unwrap());
     assert_eq!(Hex::parse_lexical(HEX).unwrap().value(), expected);
     assert_eq!(Base64::parse_lexical(BASE64).unwrap().value(), expected);
+}
+
+/// Every text of at most `length` characters of an alphabet.
+fn texts(alphabet: &str, length: usize) -> Vec<String> {
+    let mut texts = vec![String::new()];
+    let mut from = 0;
+    for _ in 0..length {
+        let to = texts.len();
+        for index in from..to {
+            for c in alphabet.chars() {
+                texts.push(format!("{}{c}", texts[index]));
+            }
+        }
+        from = to;
+    }
+    texts
+}
+
+/// The rules of the standard for base64, each in the simplest way.
+fn is_base64(text: &str) -> bool {
+    const DIGITS: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    if text.starts_with(' ') || text.ends_with(' ') || text.contains("  ") {
+        return false;
+    }
+    let text = text.replace(' ', "");
+    let digits = text.trim_end_matches('=');
+    let padding = text.len() - digits.len();
+    // The last digit before the padding has two or four bits that stand for nothing.
+    let unused = match padding {
+        0 => 1,
+        1 => 4,
+        2 => 16,
+        _ => return false,
+    };
+    text.len().is_multiple_of(4)
+        && digits.chars().all(|c| DIGITS.contains(c))
+        && digits
+            .chars()
+            .last()
+            .is_none_or(|c| DIGITS.find(c).unwrap().is_multiple_of(unused))
+}
+
+/// Exact XSD mapping: <https://www.w3.org/TR/2012/REC-xmlschema11-2-20120405/#base64Binary>.
+#[test]
+fn base64_binary_check_follows_the_rules_and_agrees_with_the_value() {
+    // `A` has no bits set, `E` the third lowest and `Q` the fifth, so padding allows some.
+    let mut valid = 0;
+    for text in texts("AEQ/= -", 6) {
+        let expected = is_base64(&text).then_some(()).ok_or(E::InvalidLexical);
+        assert_eq!(Base64::check_lexical(&text), expected, "{text:?}");
+        assert_eq!(Base64::parse_lexical(&text).map(|_| ()), expected);
+        valid += usize::from(expected.is_ok());
+    }
+    assert!(valid > 1000, "{valid}");
+    for text in ["a", "Zg=", "Zg== ", "Zg\t==", "Zg==AA==", "Ｚg==", "Zh=="] {
+        assert_eq!(Base64::check_lexical(text), Err(E::InvalidLexical));
+    }
+}
+
+/// Exact XSD mapping: <https://www.w3.org/TR/2012/REC-xmlschema11-2-20120405/#hexBinary>.
+#[test]
+fn hex_binary_check_follows_the_rules_and_agrees_with_the_value() {
+    for text in texts("09afAFgG =", 4) {
+        let valid = text.len().is_multiple_of(2) && text.chars().all(|c| c.is_ascii_hexdigit());
+        let expected = valid.then_some(()).ok_or(E::InvalidLexical);
+        assert_eq!(Hex::check_lexical(&text), expected, "{text:?}");
+        assert_eq!(Hex::parse_lexical(&text).map(|_| ()), expected);
+    }
+}
+
+#[test]
+fn a_binary_check_has_no_byte_limit() {
+    let long = "AAAA".repeat(XSD_BINARY_MAX_BYTES / 4 + 1);
+    assert_eq!(Base64::check_lexical(&long), Ok(()));
+    assert_eq!(Base64::parse_lexical(&long), Err(E::InputTooLarge));
+    assert_eq!(Hex::check_lexical(&long), Ok(()));
+    assert_eq!(Hex::parse_lexical(&long), Err(E::InputTooLarge));
+    let invalid = format!("{long}=");
+    assert_eq!(Base64::check_lexical(&invalid), Err(E::InvalidLexical));
+    assert_eq!(Hex::check_lexical(&invalid), Err(E::InvalidLexical));
 }
