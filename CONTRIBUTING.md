@@ -44,6 +44,7 @@ checks the shipped archive and runs its tests with the same compiler.
 The shared tested-main pipeline prepares one exact revision, tests it on Linux
 and Windows, validates its package and publishes that revision to crates.io.
 The first manifest is `0.1.0-alpha.1`; GitHub marks prerelease versions accordingly.
-Minor and major release plans require the owner's protected-environment review.
+Every release is a patch bump, also for a feature or a breaking change, until the
+owner says otherwise.
 A dependency update uses this same path. No manual or tag-triggered second
 publisher exists. A draft release is completed only after registry publication.
