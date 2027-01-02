@@ -1,7 +1,7 @@
 # Contributing
 
 Read [the requirements](docs/requirements.md) and
-[architecture decision](docs/decisions/0001-shared-datatype-boundary.md).
+[architecture decision](docs/decisions/0002-shared-datatype-boundary.md).
 Requirements describe the intended contracts; implemented Rust capabilities
 must carry their own regression and package evidence.
 

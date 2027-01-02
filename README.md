@@ -38,7 +38,7 @@ RDF callers select their RDF 1.1 or RDF 1.2 recognition map separately.
 
 - [Coverage](docs/coverage.md): supported operations, tests and remaining gaps.
 - [Requirements](docs/requirements.md): the complete project target.
-- [Architecture](docs/decisions/0001-shared-datatype-boundary.md): ownership and dependency direction.
+- [Architecture](docs/decisions/0002-shared-datatype-boundary.md): ownership and dependency direction.
 
 See [Contributing](CONTRIBUTING.md) for documentation builds and maintenance.
 

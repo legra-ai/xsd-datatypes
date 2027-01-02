@@ -184,7 +184,7 @@ zeros are distinct, while each floating space has one canonical NaN identity.
 The 39-selector RDF dispatcher and OWL real/rational policy belong to the RDF
 consumer. Low-level numeric `parse_lexical` is caller-budgeted and preserves the
 donor’s input contract; the 1 MiB cap belongs to checked numeric interpretation.
-See [the numeric decision](decisions/0002-standard-numeric-values.md).
+See [the numeric decision](decisions/0003-standard-numeric-values.md).
 
 `rdflib-compat` is a requirement, not an implemented Cargo feature. No empty
 feature claims compatibility. Complete incremental interpreters, borrowed views

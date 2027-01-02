@@ -1,4 +1,4 @@
-# ADR 0002: Standard numeric values and lexical provenance
+# ADR 0003: Standard numeric values and lexical provenance
 
 `xsd-datatypes` owns the sixteen standard numeric lexical mappings: decimal,
 integer, float, double and the twelve integer-derived datatypes. Selectors carry
