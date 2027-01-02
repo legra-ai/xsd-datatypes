@@ -10,6 +10,8 @@ Rust, designed for reuse by RDF parsers, semantic libraries and execution engine
 
 This source implements 39 XSD datatypes with checked lexical mappings,
 original spelling, typed values and checked JSON/binary serialization.
+The canonical forms of XSD 1.1 of the decimal, integer, calendar and duration
+datatypes are made on request, and leave the original spelling as it is.
 The [published releases](https://crates.io/crates/xsd-datatypes) have version-specific coverage; consult the coverage file at the installed version’s Git tag.
 See [implemented coverage and limits](docs/coverage.md) for the precise scope.
 

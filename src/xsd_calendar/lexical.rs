@@ -13,6 +13,7 @@ pub(super) struct Lexical<'a> {
 }
 /// Hour, minute, two digits of the second and the digits of its fraction.
 type Clock<'a> = (u8, u8, &'a str, &'a str);
+mod canonical;
 mod partial;
 impl<'a> Lexical<'a> {
     pub(super) fn parse(

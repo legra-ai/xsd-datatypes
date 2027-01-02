@@ -73,7 +73,7 @@ impl XsdNumericDatatype {
         self.number_text(lexical).map(|_| ())
     }
 
-    fn number_text(self, lexical: &str) -> Result<NumberText, NumericLexicalError> {
+    pub(super) fn number_text(self, lexical: &str) -> Result<NumberText, NumericLexicalError> {
         let text = NumberText::scan(lexical.bytes(), self == Self::Decimal)
             .ok_or(NumericLexicalError::InvalidLexicalForm)?;
         if !self.admits(&text) {

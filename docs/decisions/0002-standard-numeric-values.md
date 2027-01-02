@@ -45,8 +45,9 @@ Serde carries only datatype and lexical text for an interpretation, and refuses
 cached semantic payloads and unknown fields. A lending decoder borrows decoded
 text; a decoder requiring owned text allocates it explicitly through the storage
 contract. This is not an unconditional borrow-only decoder. Outer framing and
-pre-callback allocation limits belong to the caller. No canonical
-formatter, RDF recognition map, compatibility profile or inference rule is selected.
+pre-callback allocation limits belong to the caller. The canonical form of a decimal
+or integer text is a separate, requested result that leaves the interpretation as it is.
+No RDF recognition map, compatibility profile or inference rule is selected.
 
 `rdf-reasoning` owns OWL real/rational membership, finite-only OWL policy,
 numeric clauses and diagnostics. Those policies delegate standard numeric
